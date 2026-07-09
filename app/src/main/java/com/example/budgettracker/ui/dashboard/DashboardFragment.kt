@@ -20,14 +20,17 @@ import com.example.budgettracker.R
 import com.example.budgettracker.data.database.AppDatabase
 import com.example.budgettracker.data.entity.CategoryEntity
 import com.example.budgettracker.data.model.CategorySpending
+import com.example.budgettracker.data.model.MonthlyRecoveryPlan
+import com.example.budgettracker.data.model.WeeklyAllowanceStatus
+import com.example.budgettracker.data.model.WeeklyAllowanceSummary
 import com.example.budgettracker.data.repository.AnalyticsRepository
 import com.example.budgettracker.data.repository.BudgetRepository
 import com.example.budgettracker.data.repository.CategoryRepository
+import com.example.budgettracker.data.repository.DebtRepository
+import com.example.budgettracker.data.repository.ExtraIncomeRepository
 import com.example.budgettracker.data.repository.GamificationRepository
 import com.example.budgettracker.data.repository.UserProfileRepository
 import com.example.budgettracker.data.repository.WeeklyAllowanceRepository
-import com.example.budgettracker.data.model.WeeklyAllowanceStatus
-import com.example.budgettracker.data.model.WeeklyAllowanceSummary
 import com.example.budgettracker.utils.CurrencyUtils
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -50,7 +53,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 db.weeklyRecoveryActionDao(),
                 db.expenseDao(),
                 db.categoryDao()
-            )
+            ),
+            DebtRepository(db.debtDao(), db.debtPaymentDao()),
+            ExtraIncomeRepository(db.extraIncomeDao(), db.debtDao())
         )
     }
 
@@ -82,6 +87,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val reviewWeeklyAllowanceBtn: Button = view.findViewById(R.id.btn_weekly_review)
         val weeklySummaryBtn: Button = view.findViewById(R.id.btn_weekly_summary)
         val weeklyCategoryLimitsBtn: Button = view.findViewById(R.id.btn_weekly_category_limits)
+        val recoveryIncome: TextView = view.findViewById(R.id.text_recovery_income)
+        val recoveryCommitments: TextView = view.findViewById(R.id.text_recovery_commitments)
+        val recoveryExpenses: TextView = view.findViewById(R.id.text_recovery_expenses)
+        val recoveryRemaining: TextView = view.findViewById(R.id.text_recovery_remaining)
+        val recoveryGuidance: TextView = view.findViewById(R.id.text_recovery_guidance)
 
         // Chart components
         val trendContainer: LinearLayout = view.findViewById(R.id.layout_daily_trend)
@@ -129,7 +139,25 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 )
 
                 summary.text =
-                    "Budget used ${com.example.budgettracker.utils.CurrencyUtils.format(state.totalSpent)} / ${com.example.budgettracker.utils.CurrencyUtils.format(state.totalBudget)}\nSafe spend remaining ${com.example.budgettracker.utils.CurrencyUtils.format(state.remaining)}"
+                    "Spend tracked ${CurrencyUtils.format(state.totalSpent)} / ${CurrencyUtils.format(state.totalBudget)}\nPlan-safe remaining ${CurrencyUtils.format(state.remaining)}"
+
+                state.monthlyRecoveryPlan?.let { plan ->
+                    recoveryIncome.text = formatRecoveryIncome(plan)
+                    recoveryCommitments.text = formatRecoveryCommitments(plan)
+                    recoveryExpenses.text = "Expenses logged: ${CurrencyUtils.format(plan.spentFromSpendable)}"
+                    recoveryRemaining.text = formatRecoveryRemaining(plan)
+                    recoveryRemaining.setTextColor(
+                        requireContext().getColor(
+                            if (plan.isOverPlan) R.color.ra_danger else R.color.ra_success
+                        )
+                    )
+                    recoveryGuidance.text = plan.guidance
+                    recoveryGuidance.setTextColor(
+                        requireContext().getColor(
+                            if (plan.isOverPlan) R.color.ra_warning else R.color.ra_text_muted
+                        )
+                    )
+                }
 
                 categoriesLayout.removeAllViews()
                 if (state.topCategories.isEmpty()) {
@@ -356,6 +384,24 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             WeeklyAllowanceStatus.CRITICAL,
             WeeklyAllowanceStatus.OVER_PLAN -> R.color.ra_danger
             WeeklyAllowanceStatus.NOT_SET -> R.color.ra_text_muted
+        }
+    }
+
+    private fun formatRecoveryIncome(plan: MonthlyRecoveryPlan): String {
+        return "Income loaded: ${CurrencyUtils.format(plan.totalIncome)} " +
+                "(${CurrencyUtils.format(plan.baseIncome)} base + ${CurrencyUtils.format(plan.extraIncome)} extra)"
+    }
+
+    private fun formatRecoveryCommitments(plan: MonthlyRecoveryPlan): String {
+        return "Reserved for debt/recovery: ${CurrencyUtils.format(plan.totalCommitments)} " +
+                "(${CurrencyUtils.format(plan.debtCommitment)} debt + ${CurrencyUtils.format(plan.savingsAndGoalsCommitment)} savings/goals)"
+    }
+
+    private fun formatRecoveryRemaining(plan: MonthlyRecoveryPlan): String {
+        return if (plan.remainingAfterExpenses >= 0.0) {
+            "Spend capacity left: ${CurrencyUtils.format(plan.remainingAfterExpenses)}"
+        } else {
+            "Plan pressure: ${CurrencyUtils.format(-plan.remainingAfterExpenses)} over"
         }
     }
 

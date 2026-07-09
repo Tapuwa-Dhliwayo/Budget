@@ -54,6 +54,7 @@ Remaining feature improvements are now tracked as post-v1.0 tasks starting at `T
 | TASK-023 | Profile and Planning Settings | Feature / UX | Planned | | | Add income cycle, payday, allowance preferences, backup preferences, and recovery profile fields. | Planned | Planned |
 | TASK-024 | Expense and Category Depth | Feature / UX | Planned | | | Add receipt photo flow, category color/icon editing improvements, category metadata, and category guidance hooks. | Planned | Planned |
 | TASK-025 | Dashboard Integration and Navigation Polish | UX | Planned | | | Integrate recovery systems into the dashboard and keep the More hub scalable without expanding the bottom bar. | Planned | Planned |
+| TASK-026 | Dashboard Recovery Plan Integration | Bugfix / UX | Completed | 2026-05-27 | 2026-05-27 | Connected dashboard budget tracking to extra income, debt minimums, actual debt payments, and recovery allocations so expenses are tracked from spendable money after commitments. | Yes | Yes |
 
 ## Future Task Checklist
 For each future task:

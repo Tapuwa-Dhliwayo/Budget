@@ -2,6 +2,7 @@ package com.example.budgettracker.ui.dashboard
 
 import com.example.budgettracker.data.model.CategorySpending
 import com.example.budgettracker.data.model.Badge
+import com.example.budgettracker.data.model.MonthlyRecoveryPlan
 import com.example.budgettracker.data.model.WeeklyAllowanceSummary
 
 data class DashboardUiState(
@@ -21,5 +22,6 @@ data class DashboardUiState(
     val previousMonthComparison: String = "",
     val userName: String = "User",
     val weeklyAllowance: WeeklyAllowanceSummary? = null,
-    val weeklyAllowanceHistory: List<WeeklyAllowanceSummary> = emptyList()
+    val weeklyAllowanceHistory: List<WeeklyAllowanceSummary> = emptyList(),
+    val monthlyRecoveryPlan: MonthlyRecoveryPlan? = null
 )

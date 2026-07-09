@@ -175,7 +175,11 @@ class AnalyticsRepository(
     @RequiresApi(Build.VERSION_CODES.O)
     private suspend fun getMonthDateRange(monthId: String): Pair<String, String> {
         val configuredStart = monthlyBudgetDao.getMonth(monthId)?.startDate?.let { LocalDate.parse(it) }
-        val startDay = configuredStart?.dayOfMonth ?: DateUtils.budgetStartDay
+        if (configuredStart != null) {
+            val configuredEnd = configuredStart.plusMonths(1).minusDays(1)
+            return configuredStart.toString() to configuredEnd.toString()
+        }
+        val startDay = DateUtils.budgetStartDay
         val (start, end) = BudgetPeriodResolver.resolveRange(monthId, startDay)
         return start.toString() to end.toString()
     }

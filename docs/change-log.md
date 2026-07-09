@@ -14,6 +14,40 @@ Each change should include:
 
 ## Changes
 
+### 2026-05-27 - TASK-026 - Dashboard Recovery Plan Integration
+
+#### Summary
+Connected the dashboard monthly budget view to extra income and debt commitments. The main budget ring now tracks expenses against spendable money after debt/recovery commitments instead of only using gross starting funds.
+Also fixed analytics monthly ranges to honor the stored budget-window start date when a month has been configured.
+
+#### Files Changed
+- `app/src/main/java/com/example/budgettracker/ui/dashboard/DashboardViewModel.kt`
+- `app/src/main/java/com/example/budgettracker/ui/dashboard/DashboardUiState.kt`
+- `app/src/main/java/com/example/budgettracker/ui/dashboard/DashboardViewModelFactory.kt`
+- `app/src/main/java/com/example/budgettracker/ui/dashboard/DashboardFragment.kt`
+- `app/src/main/java/com/example/budgettracker/data/repository/AnalyticsRepository.kt`
+- `app/src/main/java/com/example/budgettracker/utils/DataModels.kt`
+- `app/src/main/res/layout/fragment_dashboard.xml`
+- `app/src/test/java/com/example/budgettracker/DashboardViewModelTest.kt`
+- `docs/change-log.md`
+- `docs/current-app-baseline.md`
+- `docs/gap-register.md`
+- `docs/task-log.md`
+- `docs/ui-ux/CHANGELOG.md`
+
+#### User-Facing Impact
+Dashboard now shows a Recovery Plan card with loaded income, extra income, reserved debt/recovery commitments, logged expenses, and spend capacity left. The top budget summary uses that spend capacity so day-to-day expenses are measured against the real remaining plan.
+
+#### Data/Storage Impact
+None. This uses existing monthly budget, debt, debt payment, extra income, and expense records.
+
+#### Tests
+```bash
+./gradlew :app:testDebugUnitTest --tests com.example.budgettracker.DashboardViewModelTest
+```
+
+Passed on 2026-05-27.
+
 ### 2026-05-02 - UI-FIX - Toolbar Inset Spacing Fix
 
 #### Summary

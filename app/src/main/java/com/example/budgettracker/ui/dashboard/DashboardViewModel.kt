@@ -4,8 +4,11 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.budgettracker.data.model.MonthlyRecoveryPlan
 import com.example.budgettracker.data.repository.AnalyticsRepository
 import com.example.budgettracker.data.repository.BudgetRepository
+import com.example.budgettracker.data.repository.DebtRepository
+import com.example.budgettracker.data.repository.ExtraIncomeRepository
 import com.example.budgettracker.data.repository.GamificationRepository
 import com.example.budgettracker.data.repository.UserProfileRepository
 import com.example.budgettracker.data.repository.WeeklyAllowanceRepository
@@ -21,7 +24,9 @@ class DashboardViewModel(
     private val analyticsRepository: AnalyticsRepository,
     private val gamificationRepository: GamificationRepository,
     private val userProfileRepository: UserProfileRepository,
-    private val weeklyAllowanceRepository: WeeklyAllowanceRepository
+    private val weeklyAllowanceRepository: WeeklyAllowanceRepository,
+    private val debtRepository: DebtRepository,
+    private val extraIncomeRepository: ExtraIncomeRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
@@ -68,15 +73,16 @@ class DashboardViewModel(
                 val gamification = gamificationRepository.getGamificationStatus()
                 val weeklyAllowance = weeklyAllowanceRepository.getCurrentWeekSummary()
                 val weeklyAllowanceHistory = weeklyAllowanceRepository.getRecentWeekSummaries(limit = 4)
+                val recoveryPlan = buildMonthlyRecoveryPlan(monthId, overview.totalBudget, overview.totalSpent)
 
                 _uiState.value = DashboardUiState(
                     isLoading = false,
                     monthId = monthId,
-                    totalBudget = overview.totalBudget,
+                    totalBudget = recoveryPlan.spendableAfterCommitments,
                     totalSpent = overview.totalSpent,
-                    remaining = overview.remaining,
-                    percentageUsed = overview.percentageUsed,
-                    isOverBudget = overview.isOverBudget,
+                    remaining = recoveryPlan.remainingAfterExpenses,
+                    percentageUsed = recoveryPlan.percentageUsed,
+                    isOverBudget = recoveryPlan.isOverPlan,
                     topCategories = topCategories,
                     streak = gamification.currentStreak,
                     badges = gamification.badgesEarned,
@@ -85,7 +91,8 @@ class DashboardViewModel(
                     previousMonthComparison = comparisonText,
                     userName = userName,
                     weeklyAllowance = weeklyAllowance,
-                    weeklyAllowanceHistory = weeklyAllowanceHistory
+                    weeklyAllowanceHistory = weeklyAllowanceHistory,
+                    monthlyRecoveryPlan = recoveryPlan
                 )
 
             } catch (e: Exception) {
@@ -94,6 +101,78 @@ class DashboardViewModel(
                     error = "Failed to load dashboard"
                 )
             }
+        }
+    }
+
+    private suspend fun buildMonthlyRecoveryPlan(
+        monthId: String,
+        baseIncome: Double,
+        totalSpent: Double
+    ): MonthlyRecoveryPlan {
+        val extraIncome = extraIncomeRepository.getMonthlyImpact(monthId)
+        val debtBosses = debtRepository.getDebtBosses()
+        val debtBattle = debtRepository.getMonthlyBattleSummary(monthId)
+        val requiredDebtMinimums = debtBosses
+            .filter { it.closedDate == null }
+            .sumOf { it.minimumPayment }
+        val actualDebtPayments = debtBattle.minimumPayments + debtBattle.extraPayments
+        val debtCommitment = maxOf(
+            requiredDebtMinimums,
+            actualDebtPayments,
+            extraIncome.debtRecoveryAmount
+        )
+        val savingsAndGoalsCommitment = extraIncome.savingsAndGoalsAmount
+        val totalIncome = baseIncome + extraIncome.totalIncome
+        val totalCommitments = debtCommitment + savingsAndGoalsCommitment
+        val spendableAfterCommitments = totalIncome - totalCommitments
+        val remainingAfterExpenses = spendableAfterCommitments - totalSpent
+        val percentageUsed = if (spendableAfterCommitments > 0.0) {
+            (totalSpent / spendableAfterCommitments) * 100.0
+        } else {
+            if (totalSpent > 0.0) 100.0 else 0.0
+        }
+
+        return MonthlyRecoveryPlan(
+            monthId = monthId,
+            baseIncome = baseIncome,
+            extraIncome = extraIncome.totalIncome,
+            totalIncome = totalIncome,
+            requiredDebtMinimums = requiredDebtMinimums,
+            actualDebtPayments = actualDebtPayments,
+            debtCommitment = debtCommitment,
+            savingsAndGoalsCommitment = savingsAndGoalsCommitment,
+            totalCommitments = totalCommitments,
+            spendableAfterCommitments = spendableAfterCommitments,
+            spentFromSpendable = totalSpent,
+            remainingAfterExpenses = remainingAfterExpenses,
+            percentageUsed = percentageUsed,
+            isOverPlan = remainingAfterExpenses < 0.0,
+            guidance = recoveryPlanGuidance(
+                totalIncome = totalIncome,
+                spendableAfterCommitments = spendableAfterCommitments,
+                remainingAfterExpenses = remainingAfterExpenses,
+                unallocatedExtraIncome = extraIncome.unallocatedAmount
+            )
+        )
+    }
+
+    private fun recoveryPlanGuidance(
+        totalIncome: Double,
+        spendableAfterCommitments: Double,
+        remainingAfterExpenses: Double,
+        unallocatedExtraIncome: Double
+    ): String {
+        return when {
+            totalIncome <= 0.0 ->
+                "Set your monthly budget and add any bonus income so Mini Budget can calculate your real spending room."
+            spendableAfterCommitments < 0.0 ->
+                "Debt and recovery commitments are higher than income this month. The plan needs a smaller commitment, more income, or a careful adjustment."
+            remainingAfterExpenses < 0.0 ->
+                "Expenses are above the money left after debt and recovery commitments. Logging this honestly gives you the next recovery action."
+            unallocatedExtraIncome > 0.0 ->
+                "Some extra income is still unassigned. Giving it a job will make the remaining budget more accurate."
+            else ->
+                "Expenses are now tracking against income after debt and recovery commitments."
         }
     }
 

@@ -37,4 +37,10 @@ The remaining items below are not unfinished v1.0 work. They are planned post-v1
 | GAP-015 | Weekly Reviews | Weekly review exists but guided reflection and generated insight can be deeper. | Weekly allowance should help the user recover and learn without shame. | High | Planned | TASK-014 |
 | GAP-016 | Gamification | Recovery XP event wiring across all recovery flows and monthly battle reports remain. | Gamification should reward useful recovery behavior throughout the app. | Medium | Planned | TASK-019 |
 | GAP-017 | Dashboard and Navigation Integration | Secondary recovery systems need better dashboard presence while bottom navigation remains limited. | The app must stay scalable as features grow. | Medium | Planned | TASK-025 |
+
+## Gap Updates
+
+### 2026-05-27
+- GAP-017 remains planned, but the dashboard now has a first integrated Recovery Plan card that combines monthly budget income, extra income, debt commitments, recovery allocations, and expenses.
+- GAP-004 remains planned because split allocations, trends, and automatic linked debt-payment/goal actions are still not implemented.
 \n## 2026-05-04 Budget Cycle Hardening\n- Added canonical budget period contract doc and unified resolver adoption work in progress.

@@ -27,6 +27,24 @@ data class MonthlyOverview(
     val isOverBudget: Boolean
 )
 
+data class MonthlyRecoveryPlan(
+    val monthId: String,
+    val baseIncome: Double,
+    val extraIncome: Double,
+    val totalIncome: Double,
+    val requiredDebtMinimums: Double,
+    val actualDebtPayments: Double,
+    val debtCommitment: Double,
+    val savingsAndGoalsCommitment: Double,
+    val totalCommitments: Double,
+    val spendableAfterCommitments: Double,
+    val spentFromSpendable: Double,
+    val remainingAfterExpenses: Double,
+    val percentageUsed: Double,
+    val isOverPlan: Boolean,
+    val guidance: String
+)
+
 /**
  * Expense with category details for display
  */

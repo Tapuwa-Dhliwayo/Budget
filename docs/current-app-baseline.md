@@ -1,7 +1,7 @@
 # Current App Baseline
 
 ## Last Updated
-2026-05-01
+2026-05-27
 
 ## App Summary
 Mini Budget is currently a local-first Android budgeting app built with Kotlin, Material components, Jetpack Navigation, ViewModels, coroutines, and Room. It supports monthly budget tracking, expense logging, categories, weekly allowance, debt bosses, net worth snapshots, extra income impact, goals, recovery XP/gamification, local backup status, summary/analytics views, and a user profile.
@@ -11,7 +11,7 @@ The app is not yet the full recovery companion described in the product vision. 
 ## Existing Screens
 | Screen | Purpose | Current Status | Notes |
 |---|---|---|---|
-| Dashboard | Shows current month budget progress, weekly allowance status, category pressure, category limits, recovery actions with completion tracking, weekly review prompt, recent allowance history, remaining funds, top categories, daily trend text, category breakdown text, previous-month comparison, and edit actions. | Working / Partial | Good overview base. Weekly allowance is still manual first version. Needs debt, net worth, and derived allowance suggestions later. Daily trend currently uses the last 7 real calendar days, not necessarily days in the selected month. |
+| Dashboard | Shows current month recovery-plan progress, weekly allowance status, category pressure, category limits, recovery actions with completion tracking, weekly review prompt, recent allowance history, remaining spend capacity, top categories, daily trend text, category breakdown text, previous-month comparison, and edit actions. | Working / Partial | Dashboard now combines base monthly budget, extra income, debt commitments, recovery allocations, and expenses for the main spend-capacity signal. Weekly allowance is still manual first version. Needs net worth and derived allowance suggestions later. |
 | Weekly Review Summary | Shows current weekly allowance result, review notes, category pressure/limits, action completion, and recent trend bars. | Working / Partial | Useful first summary screen. Trend visualization is simple and can be deepened later. Accessed from More. |
 | Debt Bosses | Tracks debts as bosses with HP/current balance, progress, strategy, warnings, simple projection, and payment/action logging. | Working / Partial | First foundation exists. Needs editing, detailed history, amortization, strategy comparison, timeline, and celebrations. |
 | Net Worth | Tracks active assets, calculates assets minus current debt balances, saves snapshots, and shows recent snapshot movement. | Working / Partial | Accessed from More. Needs richer trends, snapshot details, milestone celebrations, and dashboard integration. |
@@ -71,7 +71,8 @@ The app is not yet the full recovery companion described in the product vision. 
 ## Existing Calculations
 | Area | Calculation | Current Behavior |
 |---|---|---|
-| Monthly overview | total budget, total spent, remaining, percentage used, over-budget flag | Uses `monthly_budget.startingFunds` and expense sums for the month. |
+| Monthly overview | total budget, total spent, remaining, percentage used, over-budget flag | Repository still calculates gross `monthly_budget.startingFunds` minus expense sums using the stored budget-window start date when configured. Dashboard then adjusts the user-facing budget signal through the monthly recovery plan calculation. |
+| Monthly recovery plan | base income, extra income, required debt minimums, actual debt payments, extra-income debt/recovery allocations, spendable amount, remaining after expenses | Dashboard combines existing monthly budget, extra income, debt boss, debt payment, and expense records. Expenses are tracked against spendable income after debt/recovery commitments. |
 | Category spending | category spent, budget limit, percentage used, remaining, over-budget flag | Uses category budget limits and expense sums for a month. |
 | Category summaries | category amount and percentage of total spending | Filters out zero-spend categories and sorts descending. |
 | Top categories | highest spending categories | Takes top categories by total spent. |

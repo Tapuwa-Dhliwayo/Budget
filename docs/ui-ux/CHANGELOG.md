@@ -1,5 +1,19 @@
 # UI/UX Changelog
 
+## 2026-05-27 — Dashboard Recovery Plan Card
+
+### Changed
+- Added a Recovery Plan card to the dashboard.
+- Updated the main dashboard budget summary to use spendable money after debt/recovery commitments.
+- Surfaced income loaded, reserved debt/recovery commitments, logged expenses, and spend capacity left in the Recovery Arcade style.
+
+### Why
+- Monthly budget, debt setup, and bonus income previously existed as separate systems on the dashboard.
+- The dashboard now gives one cohesive spending signal before the user starts tracking expenses.
+
+### Tests
+- `./gradlew :app:testDebugUnitTest --tests com.example.budgettracker.DashboardViewModelTest` passed.
+
 ## 2026-05-02 — Base Navigation Fix and Base Screen Upgrade
 
 ### Changed
