@@ -1,0 +1,59 @@
+{
+    "name": "minibudget/app-lock",
+    "version": "0.1.0",
+    "description": "Android local device authentication for Mini Budget",
+    "namespace": "MiniBudgetAppLock",
+    "platforms": [
+        "android"
+    ],
+    "bridge_functions": [
+        {
+            "name": "MiniBudgetAppLock.IsAvailable",
+            "android": "com.minibudget.plugins.applock.AppLockFunctions.IsAvailable",
+            "android_params": [
+                "context"
+            ]
+        },
+        {
+            "name": "MiniBudgetAppLock.Authenticate",
+            "android": "com.minibudget.plugins.applock.AppLockFunctions.Authenticate",
+            "android_params": [
+                "activity"
+            ]
+        }
+    ],
+    "android": {
+        "min_version": 28,
+        "permissions": [
+            "android.permission.USE_BIOMETRIC"
+        ],
+        "repositories": [],
+        "dependencies": {
+            "implementation": [
+                "androidx.biometric:biometric:1.1.0"
+            ]
+        },
+        "activities": [],
+        "services": [],
+        "receivers": [],
+        "providers": []
+    },
+    "ios": {
+        "min_version": "15.0",
+        "permissions": [],
+        "repositories": [],
+        "dependencies": {
+            "swift_packages": [],
+            "pods": []
+        }
+    },
+    "assets": {
+        "android": [],
+        "ios": []
+    },
+    "events": [
+        "MiniBudget\\AppLock\\Events\\AuthenticationCompleted"
+    ],
+    "secrets": [],
+    "service_provider": "MiniBudget\\AppLock\\AppLockServiceProvider"
+}

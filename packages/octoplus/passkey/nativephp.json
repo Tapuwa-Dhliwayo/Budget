@@ -1,0 +1,86 @@
+{
+    "name": "octoplus/passkey",
+    "version": "0.1.0",
+    "description": "Android passkey support for NativePHP Mobile using Credential Manager",
+    "namespace": "Passkey",
+    "keywords": [
+        "authentication",
+        "credential-manager",
+        "passkeys",
+        "webauthn"
+    ],
+    "category": "authentication",
+    "license": "MIT",
+    "pricing": {
+        "type": "free"
+    },
+    "author": {
+        "name": "Octoplus",
+        "email": "",
+        "url": ""
+    },
+    "homepage": "",
+    "repository": "",
+    "funding": [],
+    "platforms": [
+        "android"
+    ],
+    "screenshots": [],
+    "bridge_functions": [
+        {
+            "name": "Passkey.IsAvailable",
+            "android": "com.octoplus.plugins.passkey.PasskeyFunctions.IsAvailable",
+            "android_params": [
+                "context"
+            ],
+            "description": "Check whether Android Credential Manager passkeys are available"
+        },
+        {
+            "name": "Passkey.Create",
+            "android": "com.octoplus.plugins.passkey.PasskeyFunctions.Create",
+            "android_params": [
+                "activity"
+            ],
+            "description": "Create a passkey from WebAuthn registration options"
+        },
+        {
+            "name": "Passkey.Get",
+            "android": "com.octoplus.plugins.passkey.PasskeyFunctions.Get",
+            "android_params": [
+                "activity"
+            ],
+            "description": "Authenticate with a passkey from WebAuthn request options"
+        }
+    ],
+    "android": {
+        "min_version": 28,
+        "permissions": [],
+        "repositories": [],
+        "dependencies": {
+            "implementation": [
+                "androidx.credentials:credentials:1.6.0",
+                "androidx.credentials:credentials-play-services-auth:1.6.0"
+            ]
+        },
+        "activities": [],
+        "services": [],
+        "receivers": [],
+        "providers": []
+    },
+    "ios": {
+        "min_version": "15.0",
+        "permissions": [],
+        "repositories": [],
+        "dependencies": {
+            "swift_packages": [],
+            "pods": []
+        }
+    },
+    "assets": {
+        "android": [],
+        "ios": []
+    },
+    "secrets": [],
+    "events": [],
+    "service_provider": "Octoplus\\Passkey\\PasskeyServiceProvider"
+}

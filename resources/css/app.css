@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Space Grotesk', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Manrope', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --color-accent: var(--mb-accent, var(--color-neutral-800));
+    --color-accent-content: var(--mb-accent-content, var(--color-neutral-800));
+    --color-accent-foreground: var(--mb-accent-foreground, var(--color-white));
+
+    --color-ra-bg: var(--mb-bg);
+    --color-ra-surface-deep: var(--mb-surface-deep);
+    --color-ra-surface-card: var(--mb-surface-card);
+    --color-ra-surface-elevated: var(--mb-surface-elevated);
+    --color-ra-primary: var(--mb-primary);
+    --color-ra-primary-soft: var(--mb-primary-soft);
+    --color-ra-accent: var(--mb-accent-color);
+    --color-ra-success: var(--mb-success);
+    --color-ra-warning: var(--mb-warning);
+    --color-ra-danger: var(--mb-danger);
+    --color-ra-text: var(--mb-text);
+    --color-ra-text-muted: var(--mb-text-muted);
+    --color-ra-text-subtle: var(--mb-text-subtle);
+    --color-ra-border: var(--mb-border);
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+@layer components {
+    .mb-app-shell {
+        @apply min-h-screen bg-ra-bg text-ra-text;
+        background-image: linear-gradient(to bottom, color-mix(in srgb, var(--color-ra-primary) 8%, var(--color-ra-bg)), var(--color-ra-bg));
+    }
+
+    .mb-card {
+        @apply rounded-2xl border border-ra-border bg-ra-surface-card shadow-md;
+    }
+
+    .mb-panel {
+        @apply min-w-0 rounded-xl border border-ra-border bg-ra-surface-elevated;
+    }
+
+    .mb-metric {
+        @apply min-w-0 break-words font-display text-base font-semibold tabular-nums text-ra-text;
+        overflow-wrap: anywhere;
+    }
+
+    .mb-value {
+        @apply min-w-0 break-words font-display text-base font-semibold tabular-nums;
+        overflow-wrap: anywhere;
+    }
+}
+
+[data-flux-card] {
+    border-color: var(--color-ra-border);
+    background-color: var(--color-ra-surface-card);
+    color: var(--color-ra-text);
+}
+
+[data-flux-modal] > dialog,
+[data-flux-modal-content] {
+    border-color: var(--color-ra-border) !important;
+    background-color: var(--color-ra-surface-card) !important;
+    color: var(--color-ra-text) !important;
+}
+
+[data-flux-control],
+[data-flux-select-button],
+[data-flux-input-file] {
+    border-color: var(--color-ra-border) !important;
+    background-color: var(--color-ra-surface-elevated) !important;
+    color: var(--color-ra-text) !important;
+}
+
+[data-flux-heading],
+[data-flux-label] {
+    color: var(--color-ra-text) !important;
+}
+
+[data-flux-subheading],
+[data-flux-description] {
+    color: var(--color-ra-text-muted) !important;
+}

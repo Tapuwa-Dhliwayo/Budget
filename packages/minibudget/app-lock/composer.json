@@ -1,0 +1,26 @@
+{
+    "name": "minibudget/app-lock",
+    "version": "0.1.0",
+    "description": "Android local device authentication for Mini Budget",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "nativephp/mobile": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "MiniBudget\\AppLock\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "MiniBudget\\AppLock\\AppLockServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    }
+}
